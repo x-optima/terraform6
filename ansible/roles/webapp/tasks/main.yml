@@ -1,0 +1,86 @@
+---
+# ansible/roles/webapp/tasks/main.yml
+#
+# Идемпотентная настройка ВМ и запуск контейнера.
+# Вызывается из playbooks/deploy.yml.
+
+# --- Пакеты и Docker daemon ---
+- name: Установить пакеты (Docker, Compose)
+  ansible.builtin.apt:
+    name:
+      - docker.io
+      - docker-compose
+      - curl
+      - python3
+    state: present
+    update_cache: true
+
+- name: Запустить и включить Docker
+  ansible.builtin.systemd:
+    name: docker
+    state: started
+    enabled: true
+
+# --- Каталог приложения на ВМ ---
+- name: Создать каталог приложения
+  ansible.builtin.file:
+    path: /opt/webapp
+    state: directory
+    mode: "0755"
+
+# --- Авторизация в Container Registry ---
+# Используем metadata API: SA ВМ уже привязан в terraform/vm.tf.
+- name: Авторизация в Container Registry (metadata SA ВМ)
+  ansible.builtin.shell: |
+    set -euo pipefail
+    TOKEN=$(curl -sf -H "Metadata-Flavor: Google" \
+      "http://169.254.169.254/computeMetadata/v1/instance/service-accounts/default/token" \
+      | python3 -c "import sys,json; print(json.load(sys.stdin)['access_token'])")
+    echo "${TOKEN}" | docker login --username iam --password-stdin cr.yandex
+  args:
+    executable: /bin/bash
+  changed_when: false
+  no_log: true
+
+# --- Конфигурация и запуск контейнера ---
+- name: Развернуть docker-compose.yml
+  ansible.builtin.template:
+    src: docker-compose.yml.j2
+    dest: /opt/webapp/docker-compose.yml
+    mode: "0644"
+
+- name: Остановить старые контейнеры
+  ansible.builtin.command:
+    cmd: docker-compose down --remove-orphans
+    chdir: /opt/webapp
+  register: compose_down
+  changed_when: compose_down.rc == 0
+  failed_when: false
+
+- name: Удалить контейнер web-app (обход бага docker-compose v1 при recreate)
+  ansible.builtin.command: docker rm -f web-app
+  register: rm_container
+  changed_when: rm_container.rc == 0
+  failed_when: false
+
+- name: Скачать образ из Registry
+  ansible.builtin.command:
+    cmd: docker-compose pull
+    chdir: /opt/webapp
+  changed_when: true
+
+- name: Запустить приложение
+  ansible.builtin.command:
+    cmd: docker-compose up -d --force-recreate
+    chdir: /opt/webapp
+  changed_when: true
+
+# --- Проверка: приложение отвечает на /health ---
+- name: Проверить /health на localhost
+  ansible.builtin.uri:
+    url: http://127.0.0.1/health
+    return_content: true
+  register: health_check
+  retries: 5
+  delay: 3
+  until: health_check.status == 200

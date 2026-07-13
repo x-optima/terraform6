@@ -1,0 +1,44 @@
+# terraform/terraform.tfvars.example
+#
+# Шаблон переменных для terraform apply.
+# Скопируйте в terraform.tfvars и заполните своими значениями:
+#   cp terraform.tfvars.example terraform.tfvars
+
+# Идентификатор облака Yandex Cloud.
+cloud_id = "b1gxxxxxxxxxxxxxxxx"
+
+# Идентификатор каталога (folder).
+folder_id = "b1gxxxxxxxxxxxxxxxx"
+
+# Зона доступности по умолчанию.
+default_zone = "ru-central1-a"
+
+# Путь к JSON-ключу сервисного аккаунта Terraform.
+service_account_key_file = "~/.authorized_key.json"
+
+# Префикс имён ресурсов проекта.
+project_name = "netology-final"
+
+# Публичный SSH-ключ для доступа к ВМ.
+ssh_public_key = "ssh-ed25519 AAAA... user@host"
+
+# Пользователь на виртуальной машине.
+vm_user = "yc-user"
+
+# Семейство образа ОС.
+vm_image_family = "ubuntu-2204-lts"
+
+# Параметры MySQL.
+mysql_database_name = "webapp"
+mysql_user_name     = "app"
+mysql_ha            = false
+
+# Параметры Docker-образа в Container Registry.
+container_image_name = "web-app"
+container_image_tag  = "1.0.0"
+
+# Lockbox (задание 5*): true — пароль генерируется и читается из Lockbox.
+use_lockbox = true
+
+# Используется только при use_lockbox = false:
+# mysql_user_password = "your-password"

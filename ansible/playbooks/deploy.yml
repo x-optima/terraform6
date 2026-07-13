@@ -1,0 +1,11 @@
+# ansible/playbooks/deploy.yml
+#
+# Playbook деплоя web-приложения на ВМ после terraform apply.
+# Запуск: ./scripts/deploy.sh (шаг 2 — ansible_deploy).
+
+---
+- name: Deploy web application to Yandex Cloud VM
+  hosts: web
+  gather_facts: true   # Нужен python3 на ВМ (ставится cloud-init / ролью)
+  roles:
+    - webapp

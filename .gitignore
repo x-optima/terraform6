@@ -1,0 +1,32 @@
+# .gitignore
+#
+# Исключения для Git: state, секреты, локальные артефакты.
+
+# Terraform state и служебные файлы
+.terraform/
+*.tfstate
+*.tfstate.*
+.terraform.tfstate.lock.info
+crash.log
+crash.*.log
+# .terraform.lock.hcl — коммитить (фиксация версий провайдеров)
+
+# Переменные с секретами (НЕ коммитить!)
+terraform.tfvars
+backend.tfvars
+*.tfvars
+!*.tfvars.example
+.env
+
+# Ключи и чувствительные данные
+authorized_key.json
+*.pem
+*.key
+
+# Ansible inventory (генерируется scripts/deploy.sh)
+ansible/inventory/hosts.yml
+.DS_Store
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json

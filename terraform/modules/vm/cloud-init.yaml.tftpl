@@ -1,0 +1,30 @@
+#cloud-config
+# Cloud-init user-data (задание 2): Docker, Docker Compose, пользователь SSH.
+# Деплой приложения — через Ansible (scripts/deploy.sh).
+# ВАЖНО: первая строка файла должна быть именно #cloud-config.
+
+# Обновление пакетов при первом boot.
+package_update: true
+package_upgrade: true
+
+# Задание 2: Docker + Compose. python3 нужен Ansible.
+packages:
+  - docker.io
+  - docker-compose
+  - python3
+  - curl
+
+users:
+  - default
+  # Пользователь для SSH и sudo (ключ из terraform.tfvars).
+  - name: ${vm_user}
+    groups: sudo, docker
+    shell: /bin/bash
+    sudo: ['ALL=(ALL) NOPASSWD:ALL']
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+
+runcmd:
+  # Запуск Docker daemon после установки пакетов.
+  - systemctl enable docker
+  - systemctl start docker

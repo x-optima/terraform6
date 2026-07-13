@@ -1,0 +1,12 @@
+# app/requirements.txt
+#
+# Python-зависимости web-приложения (устанавливаются в builder-стадии Dockerfile).
+
+# Web framework для HTTP API
+fastapi==0.104.1
+
+# ASGI-сервер для запуска FastAPI-приложения
+uvicorn[standard]==0.24.0
+
+# Драйвер подключения к MySQL
+mysql-connector-python==8.2.0

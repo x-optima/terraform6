@@ -1,0 +1,15 @@
+# Шаблон docker-compose для ВМ (/opt/webapp/docker-compose.yml).
+# Переменные передаёт deploy.sh через ansible extra-vars.
+
+services:
+  web:
+    image: {{ container_image }}       # cr.yandex/<registry>/web-app:tag
+    container_name: web-app
+    restart: always
+    ports:
+      - "80:5000"                     # 80 — ВМ, 5000 — Uvicorn в контейнере
+    environment:
+      DB_HOST: "{{ db_host }}"        # FQDN Managed MySQL
+      DB_NAME: "{{ db_name }}"
+      DB_USER: "{{ db_user }}"
+      DB_PASSWORD: "{{ db_password }}" # из Lockbox, не в cloud-init
