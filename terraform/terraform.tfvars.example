@@ -22,8 +22,8 @@ project_name = "netology-final"
 # Публичный SSH-ключ для доступа к ВМ.
 ssh_public_key = "ssh-ed25519 AAAA... user@host"
 
-# Пользователь на виртуальной машине.
-vm_user = "yc-user"
+# Пользователь на виртуальной машине (Ubuntu-образ YC: ubuntu).
+vm_user = "ubuntu"
 
 # Семейство образа ОС.
 vm_image_family = "ubuntu-2204-lts"

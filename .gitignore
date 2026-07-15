@@ -9,9 +9,9 @@
 .terraform.tfstate.lock.info
 crash.log
 crash.*.log
-# .terraform.lock.hcl — коммитить (фиксация версий провайдеров)
+# .terraform.lock.hcl — следует коммитировать (фиксирует версии провайдеров)
 
-# Переменные с секретами (НЕ коммитить!)
+# Переменные с секретами (не коммитировать)
 terraform.tfvars
 backend.tfvars
 *.tfvars

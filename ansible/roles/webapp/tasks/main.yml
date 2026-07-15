@@ -29,7 +29,7 @@
     mode: "0755"
 
 # --- Авторизация в Container Registry ---
-# Используем metadata API: SA ВМ уже привязан в terraform/vm.tf.
+# Авторизация через metadata API: SA ВМ назначен в terraform/vm.tf.
 - name: Авторизация в Container Registry (metadata SA ВМ)
   ansible.builtin.shell: |
     set -euo pipefail
@@ -57,7 +57,7 @@
   changed_when: compose_down.rc == 0
   failed_when: false
 
-- name: Удалить контейнер web-app (обход бага docker-compose v1 при recreate)
+- name: Удалить контейнер web-app перед recreate (совместимость с docker-compose v1)
   ansible.builtin.command: docker rm -f web-app
   register: rm_container
   changed_when: rm_container.rc == 0
